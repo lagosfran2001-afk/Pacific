@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pacific Trade Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#1D9E75;--gm:#9FE1CB;--gd:#0F6E56;
+  --bg:#0f1117;--bg2:#181c25;--bg3:#1e2330;--bg4:#242938;
+  --b:rgba(255,255,255,0.08);--b2:rgba(255,255,255,0.14);
+  --t:#eef0f4;--t2:#8b90a0;--t3:#555b6e;
+  --r:14px;--rs:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--t);font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center}
+#app{width:100%;max-width:740px;height:100vh;max-height:900px;display:flex;flex-direction:column;background:var(--bg2);border:0.5px solid var(--b2);border-radius:var(--r);overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.6)}
+
+/* HEADER */
+#header{padding:14px 20px;background:var(--bg3);border-bottom:0.5px solid var(--b);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#04342C;flex-shrink:0}
+.htxt h1{font-size:14px;font-weight:600;color:var(--t)}
+.htxt p{font-size:11px;color:var(--t2);margin-top:1px;display:flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--g);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.shopify-badge{margin-left:auto;font-size:10px;padding:3px 10px;border-radius:999px;background:rgba(149,191,71,0.15);color:#95BF47;border:0.5px solid rgba(149,191,71,0.4);font-weight:600;display:flex;align-items:center;gap:5px}
+.shopify-dot{width:5px;height:5px;border-radius:50%;background:#95BF47}
+#reset{background:none;border:0.5px solid var(--b2);color:var(--t2);padding:5px 11px;border-radius:var(--rs);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-left:8px}
+#reset:hover{background:var(--bg);color:var(--t)}
+
+/* PHASE BAR */
+#phasebar{display:flex;border-bottom:0.5px solid var(--b);flex-shrink:0;overflow-x:auto}
+.phase{flex:1;min-width:70px;padding:7px 4px;text-align:center;font-size:10px;color:var(--t3);border-right:0.5px solid var(--b);transition:all .2s;white-space:nowrap;cursor:default}
+.phase:last-child{border-right:none}
+.phase .pnum{display:block;font-size:13px;margin-bottom:1px}
+.phase.active{color:var(--g);background:rgba(29,158,117,.08)}
+.phase.done{color:var(--gm);background:rgba(29,158,117,.04)}
+
+/* MESSAGES */
+#messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+#messages::-webkit-scrollbar{width:3px}
+#messages::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+.msg{display:flex;gap:10px;align-items:flex-start;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse;align-self:flex-end;max-width:80%}
+.msg.bot{max-width:96%}
+.av{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.av.bot{background:var(--g);color:#04342C;font-family:'Space Mono',monospace}
+.av.user{background:var(--bg3);border:0.5px solid var(--b2);color:var(--t2)}
+.bubble{padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.65;color:var(--t)}
+.msg.bot .bubble{background:var(--bg3);border:0.5px solid var(--b);border-radius:4px 14px 14px 14px}
+.msg.user .bubble{background:var(--g);color:#04342C;font-weight:500;border-radius:14px 14px 4px 14px}
+.bubble strong{font-weight:600}
+.bubble ul{padding-left:16px;margin:5px 0}
+.bubble li{margin-bottom:3px}
+.bubble hr{border:none;border-top:0.5px solid var(--b2);margin:10px 0}
+.td{display:flex;gap:4px;align-items:center;padding:2px 0}
+.td span{width:6px;height:6px;border-radius:50%;background:var(--t3);animation:bo 1.3s infinite}
+.td span:nth-child(2){animation-delay:.18s}.td span:nth-child(3){animation-delay:.36s}
+@keyframes bo{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-5px);opacity:1}}
+
+/* CHIPS */
+#chips{padding:0 20px 10px;display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+.chip{font-size:12px;padding:5px 12px;border-radius:999px;border:0.5px solid var(--b2);background:var(--bg3);color:var(--t2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.chip:hover{background:var(--g);color:#04342C;border-color:var(--g);font-weight:500}
+
+/* INPUT */
+#input-row{padding:10px 20px 14px;border-top:0.5px solid var(--b);display:flex;gap:8px;align-items:center;flex-shrink:0;background:var(--bg2)}
+#txt{flex:1;padding:10px 15px;border-radius:var(--rs);border:0.5px solid var(--b2);background:var(--bg3);color:var(--t);font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+#txt:focus{border-color:var(--g)}
+#txt::placeholder{color:var(--t3)}
+#txt:disabled{opacity:.4}
+#sbtn{width:38px;height:38px;border-radius:var(--rs);background:var(--g);border:none;color:#04342C;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;transition:opacity .15s}
+#sbtn:hover{opacity:.85}
+#sbtn:disabled{opacity:.35;cursor:not-allowed}
+
+/* CARDS */
+.card{margin-top:12px;border:0.5px solid var(--b2);border-radius:var(--rs);overflow:hidden;background:var(--bg)}
+.ch{padding:10px 14px;background:var(--bg4);border-bottom:0.5px solid var(--b);display:flex;align-items:center;gap:8px}
+.ch .ct{font-size:13px;font-weight:600;color:var(--t)}
+.badge{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px;font-weight:500}
+.bg{background:rgba(29,158,117,.15);color:var(--gm);border:0.5px solid var(--gd)}
+.bb{background:rgba(55,138,221,.15);color:#85B7EB;border:0.5px solid #185FA5}
+.ba{background:rgba(186,117,23,.15);color:#EF9F27;border:0.5px solid #854F0B}
+.bshop{background:rgba(149,191,71,.15);color:#95BF47;border:0.5px solid rgba(149,191,71,.4)}
+
+/* CALC */
+.calc-inp{padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:0.5px solid var(--b);align-items:flex-end}
+.cf{display:flex;flex-direction:column;gap:4px;flex:1;min-width:90px}
+.cf label{font-size:11px;color:var(--t2);font-weight:500}
+.cf input{padding:7px 10px;border-radius:var(--rs);border:0.5px solid var(--b2);background:var(--bg2);color:var(--t);font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.cf input:focus{border-color:var(--g)}
+.rcbtn{padding:7px 12px;border-radius:var(--rs);background:var(--g);border:none;color:#04342C;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;height:34px;align-self:flex-end}
+.mrow{display:grid;grid-template-columns:1fr auto;border-bottom:0.5px solid var(--b)}
+.mrow:last-child{border-bottom:none}
+.mn{padding:8px 14px;font-size:12px;color:var(--t2)}
+.mv{padding:8px 14px;font-size:13px;font-weight:600;text-align:right;white-space:nowrap}
+.mv.pos{color:var(--g)}.mv.hi{color:var(--gm)}.mv.neg{color:#E24B4A}
+
+/* PROD SELECTOR */
+.ps{margin-top:12px;padding-top:10px;border-top:0.5px solid var(--b2)}
+.ps-lbl{font-size:11px;color:var(--t2);margin-bottom:8px}
+.ps-btns{display:flex;flex-wrap:wrap;gap:6px}
+.pbtn{font-size:12px;padding:6px 12px;border-radius:999px;border:0.5px solid var(--gd);background:rgba(29,158,117,.1);color:var(--gm);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.pbtn:hover{background:rgba(29,158,117,.25)}
+
+/* LINKS */
+.plr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:0.5px solid var(--b)}
+.plr:last-child{border-bottom:none}
+.pl-src{font-size:11px;font-weight:600;color:var(--t2);min-width:110px}
+.pl-a{font-size:12px;color:var(--gm);text-decoration:none;flex:1}
+.pl-a:hover{color:var(--g)}
+.pl-p{font-size:12px;font-weight:600;color:var(--g);white-space:nowrap}
+
+/* STEPS */
+.step{display:flex;gap:12px;padding:10px 14px;border-bottom:0.5px solid var(--b)}
+.step:last-child{border-bottom:none}
+.sn{width:22px;height:22px;border-radius:50%;background:rgba(29,158,117,.15);border:0.5px solid var(--gd);color:var(--gm);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.st{font-size:12px;font-weight:600;color:var(--t);margin-bottom:2px}
+.sd{font-size:11px;color:var(--t2);line-height:1.5}
+.sl{display:inline-block;margin-top:5px;font-size:11px;color:var(--gm);text-decoration:none;border-bottom:0.5px solid var(--gd)}
+.sl:hover{color:var(--g)}
+
+/* AD COPY */
+.ac-b{padding:11px 14px;border-bottom:0.5px solid var(--b)}
+.ac-b:last-child{border-bottom:none}
+.ac-lbl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.ac-txt{font-size:13px;color:var(--t);line-height:1.6;background:var(--bg2);padding:10px 12px;border-radius:var(--rs);border:0.5px solid var(--b);cursor:pointer;position:relative;user-select:none}
+.ac-txt:hover{border-color:var(--g)}
+.ac-txt::after{content:'📋 Copiar';position:absolute;top:7px;right:8px;font-size:10px;background:var(--g);color:#04342C;padding:2px 8px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .15s}
+.ac-txt:hover::after{opacity:1}
+.ar{display:grid;grid-template-columns:110px 1fr;border-bottom:0.5px solid var(--b);padding:8px 14px;gap:10px}
+.ar:last-child{border-bottom:none}
+.ak{font-size:11px;color:var(--t2);font-weight:500}
+.av2{font-size:12px;color:var(--t);line-height:1.5}
+
+/* CHECKLIST */
+.ci{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-bottom:0.5px solid var(--b);cursor:pointer;transition:background .15s}
+.ci:last-child{border-bottom:none}
+.ci:hover{background:rgba(255,255,255,.02)}
+.cb{width:18px;height:18px;border-radius:4px;border:0.5px solid var(--b2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s}
+.ci.done .cb{background:var(--g);border-color:var(--g);color:#04342C}
+.ci-txt{font-size:12px;color:var(--t);line-height:1.5}
+.ci.done .ci-txt{color:var(--t3);text-decoration:line-through}
+
+/* SHOPIFY RESULT */
+.shopify-result{padding:14px;display:flex;flex-direction:column;gap:10px}
+.shopify-success{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(149,191,71,.08);border:0.5px solid rgba(149,191,71,.3);border-radius:var(--rs)}
+.shopify-success .icon{font-size:20px}
+.shopify-success .info{flex:1}
+.shopify-success .info .title{font-size:13px;font-weight:600;color:#95BF47}
+.shopify-success .info .sub{font-size:11px;color:var(--t2);margin-top:2px}
+.shopify-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#95BF47;text-decoration:none;border:0.5px solid rgba(149,191,71,.4);padding:6px 12px;border-radius:var(--rs);background:rgba(149,191,71,.08);transition:all .15s}
+.shopify-link:hover{background:rgba(149,191,71,.15)}
+.shopify-error{padding:10px 14px;background:rgba(226,75,74,.1);border:0.5px solid rgba(226,75,74,.3);border-radius:var(--rs);color:#F09595;font-size:12px}
+
+.err-b{padding:10px 14px;border-radius:8px;background:rgba(226,75,74,.1);border:0.5px solid rgba(226,75,74,.3);color:#F09595;font-size:13px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--g);color:#04342C;padding:7px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:all .25s;pointer-events:none;z-index:999}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SHOPIFY LOADING */
+.shopify-loading{display:flex;align-items:center;gap:10px;padding:12px 14px;color:var(--t2);font-size:13px}
+.spin{width:16px;height:16px;border:2px solid var(--b2);border-top-color:#95BF47;border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="app">
+  <div id="header">
+    <div class="logo">PT</div>
+    <div class="htxt">
+      <h1>Pacific Trade Advisor</h1>
+      <p><span class="dot"></span>Asistente de dropshipping · IA activa</p>
+    </div>
+    <div class="shopify-badge"><span class="shopify-dot"></span>Shopify conectado</div>
+    <button id="reset">↺ Reset</button>
+  </div>
+  <div id="phasebar">
+    <div class="phase active" id="ph0"><span class="pnum">🔍</span>Diagnóstico</div>
+    <div class="phase" id="ph1"><span class="pnum">📦</span>Producto</div>
+    <div class="phase" id="ph2"><span class="pnum">🔗</span>Proveedor</div>
+    <div class="phase" id="ph3"><span class="pnum">🏪</span>Shopify</div>
+    <div class="phase" id="ph4"><span class="pnum">📣</span>Ads</div>
+    <div class="phase" id="ph5"><span class="pnum">🚀</span>Launch</div>
+  </div>
+  <div id="messages"></div>
+  <div id="chips"></div>
+  <div id="input-row">
+    <input id="txt" type="text" placeholder="Escribí tu respuesta..." autocomplete="off">
+    <button id="sbtn">↑</button>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────
+const GROQ_KEY = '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';
+const GROQ_MODEL = 'llama-3.3-70b-versatile';
+const SHOPIFY_STORE = 'my-store-300000000000000010599.myshopify.com';
+const SHOPIFY_TOKEN = 'atkn_23fdce90fa6f822909a3ff2cf8346fd7bfa635a7335c48cee71dd628cb027046';
+const SHOPIFY_API = `https://${SHOPIFY_STORE}/admin/api/2024-01`;
+
+const SYSTEM = `Sos Pacific Trade Advisor, experto en dropshipping end-to-end. Respondés SIEMPRE en español, conciso (máx 4 oraciones).
+
+FASES (una pregunta por vez, en orden):
+
+FASE 0 - DIAGNÓSTICO:
+1. Mercado objetivo
+2. Presupuesto inicial (bajo <$200, medio $200-$1000, alto >$1000)
+3. Plataforma de venta
+4. Categoría preferida o sin preferencia
+5. Tolerancia al riesgo
+6. Proveedor preferido
+
+FASE 1 - PRODUCTO: Con 3-4 respuestas, recomendá 3 productos con tendencias actuales.
+Formato OBLIGATORIO por producto:
+||PROD:Nombre|PC:X.XX|PV:X.XX||
+
+FASE 2 - ANÁLISIS: Cuando el usuario elige producto:
+||CALC:Nombre|PC:X.XX|PV:X.XX||
+Luego preguntá si quiere ver links de proveedores. (Sí, ver links / No por ahora)
+
+FASE 3 - PROVEEDOR: Si quiere links:
+||LINKS:NombreProducto||
+Luego preguntá si quiere crear el producto en Shopify automáticamente. (Sí, crear en Shopify / No por ahora)
+
+FASE 4 - SHOPIFY: Si quiere crear en Shopify:
+||CREATESHOPIFY:NombreProducto|PC:X.XX|PV:X.XX||
+Luego preguntá si quiere el copy para Facebook Ads. (Sí, generar ads / No por ahora)
+
+FASE 5 - ADS: Si quiere ads:
+||ADS:NombreProducto|PC:X.XX|PV:X.XX||
+Luego ofrecé el checklist. (Sí, ver checklist / No gracias)
+
+FASE 6 - LAUNCH:
+||CHECKLIST:NombreProducto||
+
+REGLAS:
+- Incluí opciones entre paréntesis al final de cada pregunta
+- Nunca dos bloques || en el mismo mensaje
+- Siempre escribí texto antes del bloque
+- Sé breve`;
+
+// ── STATE ──────────────────────────────────────────────
+let history = [], waiting = false, calcN = 0;
+let sess = { market: 'Chile', product: '', pc: 0, pv: 0 };
+
+// ── UTILS ──────────────────────────────────────────────
+const fmt = (n, d=2) => Number(n).toFixed(d);
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setPhase(n) {
+  document.querySelectorAll('.phase').forEach((el, i) => {
+    el.className = 'phase' + (i === n ? ' active' : i < n ? ' done' : '');
+  });
+}
+
+function copy(text) {
+  navigator.clipboard.writeText(text).then(() => toast('¡Copiado!'));
+}
+
+// ── CALC ───────────────────────────────────────────────
+function calcRows(pc, pv) {
+  const p = pv - pc;
+  return [
+    ['Beneficio bruto', '$'+fmt(p), p>=0?'pos':'neg'],
+    ['Margen bruto %', fmt(pv>0?((pv-pc)/pv)*100:0)+'%', 'pos'],
+    ['Markup %', fmt(pc>0?((pv-pc)/pc)*100:0)+'%', ''],
+    ['ROI por unidad %', fmt(pc>0?((pv-pc)/pc)*100:0)+'%', 'pos'],
+    ['Costo sobre venta %', fmt(pv>0?(pc/pv)*100:0)+'%', ''],
+    ['Multiplicador de precio', fmt(pc>0?pv/pc:0)+'x', 'hi'],
+    ['Precio mínimo sin pérdida', '$'+fmt(pc), ''],
+    ['Descuento máximo sin pérdida', '$'+fmt(p), p>=0?'pos':'neg'],
+    ['Descuento máximo %', fmt(pv>0?((pv-pc)/pv)*100:0)+'%', ''],
+    ['Ganancia por cada $1 invertido', '$'+fmt(pc>0?p/pc:0), p>=0?'pos':'neg'],
+  ].map(([n,v,c]) => `<div class="mrow"><div class="mn">${n}</div><div class="mv ${c}">${v}</div></div>`).join('');
+}
+
+function buildCalc(name, pc, pv) {
+  const id = 'c'+(++calcN);
+  sess.product = name; sess.pc = pc; sess.pv = pv;
+  setPhase(1);
+  return `<div class="card">
+    <div class="ch"><span>📊</span><span class="ct">${name}</span><span class="badge bg">análisis de márgenes</span></div>
+    <div class="calc-inp">
+      <div class="cf"><label>PC (costo) USD</label><input id="pc_${id}" type="number" value="${fmt(pc)}" step="0.01" min="0"></div>
+      <div class="cf"><label>PV (venta) USD</label><input id="pv_${id}" type="number" value="${fmt(pv)}" step="0.01" min="0"></div>
+      <button class="rcbtn" onclick="recalc('${id}')">↻ Recalcular</button>
+    </div>
+    <div id="rows_${id}">${calcRows(pc, pv)}</div>
+  </div>`;
+}
+
+window.recalc = id => {
+  const pc = parseFloat($('pc_'+id).value)||0;
+  const pv = parseFloat($('pv_'+id).value)||0;
+  $('rows_'+id).innerHTML = calcRows(pc, pv);
+};
+
+// ── LINKS ──────────────────────────────────────────────
+function buildLinks(name) {
+  setPhase(2);
+  const q = encodeURIComponent(name);
+  const links = [
+    { src: 'AliExpress', url: `https://www.aliexpress.com/wholesale?SearchText=${q}`, price: '~$2–8 USD' },
+    { src: 'CJdropshipping', url: `https://cjdropshipping.com/list.html?searchName=${q}`, price: '~$3–10 USD' },
+    { src: 'Dropi Chile', url: `https://dropi.cl/?search=${q}`, price: 'Proveedor local' },
+    { src: 'SaleHoo', url: `https://www.salehoo.com/market-research-labs?q=${q}`, price: 'Directorio' },
+  ];
+  return `<div class="card">
+    <div class="ch"><span>🔗</span><span class="ct">Links de proveedores</span><span class="badge bb">${name}</span></div>
+    ${links.map(l => `<div class="plr"><span class="pl-src">${l.src}</span><a class="pl-a" href="${l.url}" target="_blank">Buscar "${name}" →</a><span class="pl-p">${l.price}</span></div>`).join('')}
+  </div>`;
+}
+
+// ── SHOPIFY ────────────────────────────────────────────
+async function createShopifyProduct(name, pc, pv) {
+  setPhase(3);
+  const market = sess.market || 'Chile';
+  const priceClp = Math.round(pv * 950); // approx USD to CLP
+
+  const productData = {
+    product: {
+      title: name,
+      body_html: `<p><strong>${name}</strong> — producto seleccionado con análisis de dropshipping para el mercado ${market}.</p><p>Precio especial de lanzamiento. Envío rápido a todo ${market}.</p>`,
+      vendor: 'Pacific Trade Co.',
+      product_type: 'Dropshipping',
+      status: 'draft',
+      tags: `dropshipping, ${market.toLowerCase()}, pacific-trade`,
+      variants: [{
+        price: String(pv.toFixed(2)),
+        compare_at_price: String((pv * 1.3).toFixed(2)),
+        sku: `PT-${Date.now()}`,
+        inventory_management: null,
+        fulfillment_service: 'manual',
+      }]
+    }
+  };
+
+  try {
+    const res = await fetch(`${SHOPIFY_API}/products.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Access-Token': SHOPIFY_TOKEN,
+      },
+      body: JSON.stringify(productData)
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.errors ? JSON.stringify(err.errors) : `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const product = data.product;
+    const adminUrl = `https://${SHOPIFY_STORE}/admin/products/${product.id}`;
+    const storeUrl = `https://${SHOPIFY_STORE}/products/${product.handle}`;
+
+    return `<div class="card">
+      <div class="ch"><span>🏪</span><span class="ct">Producto creado en Shopify</span><span class="badge bshop">✓ Publicado</span></div>
+      <div class="shopify-result">
+        <div class="shopify-success">
+          <div class="icon">✅</div>
+          <div class="info">
+            <div class="title">${product.title}</div>
+            <div class="sub">ID: ${product.id} · Precio: $${pv.toFixed(2)} USD · Estado: Borrador</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="shopify-link" href="${adminUrl}" target="_blank">🛒 Ver en Admin →</a>
+          <a class="shopify-link" href="${storeUrl}" target="_blank">🌐 Ver en tienda →</a>
+        </div>
+        <div style="font-size:11px;color:var(--t2);padding:8px 0">
+          💡 El producto está en modo <strong style="color:var(--t)">Borrador</strong>. Activalo desde el admin cuando estés listo para vender. Podés agregar fotos y editar la descripción desde ahí.
+        </div>
+      </div>
+    </div>`;
+  } catch (e) {
+    // CORS fallback — show manual guide
+    return `<div class="card">
+      <div class="ch"><span>🏪</span><span class="ct">Guía para crear el producto</span><span class="badge ba">Shopify</span></div>
+      ${[
+        { t: 'Ir al admin de tu tienda', d: 'Entrá a tu panel de Shopify.', url: `https://${SHOPIFY_STORE}/admin/products/new`, lbl: 'Crear producto →' },
+        { t: `Título: "${name}"`, d: 'Pegalo exactamente así para rastrearlo.', url: null },
+        { t: `Precio: $${pv.toFixed(2)} USD`, d: `Precio de costo: $${pc.toFixed(2)} — margen bruto ${(((pv-pc)/pv)*100).toFixed(0)}%.`, url: null },
+        { t: 'Proveedor: Pacific Trade Co.', d: 'Usá este vendor para filtrar tus productos de dropshipping.', url: null },
+        { t: 'Importar fotos del proveedor', d: 'Copiá las URLs de imagen desde AliExpress o CJdropshipping y pegálas en Medios.', url: null },
+        { t: 'Publicar', d: 'Cambiá el estado de Borrador a Activo cuando estés listo.', url: null },
+      ].map((s, i) => `<div class="step"><div class="sn">${i+1}</div><div><div class="st">${s.t}</div><div class="sd">${s.d}</div>${s.url ? `<a class="sl" href="${s.url}" target="_blank">Abrir →</a>` : ''}</div></div>`).join('')}
+      <div style="padding:10px 14px;font-size:11px;color:var(--t3)">⚠️ La creación automática requiere un proxy server. Para la demo, usá los pasos de arriba.</div>
+    </div>`;
+  }
+}
+
+// ── ADS ────────────────────────────────────────────────
+function buildAds(name, pc, pv) {
+  setPhase(4);
+  const market = sess.market || 'Chile';
+  const copies = [
+    { lbl: 'Título del anuncio', txt: `¿Buscabas ${name}? Aquí está ✅` },
+    { lbl: 'Texto principal', txt: `Miles de personas en ${market} ya lo tienen. ${name} — envío rápido, precio de lanzamiento. ¡Pedí hoy y recibí en 48-72hs! 🚚` },
+    { lbl: 'Descripción corta', txt: `El ${name} que todos están pidiendo. Stock limitado.` },
+    { lbl: 'CTA', txt: `Comprar ahora` },
+    { lbl: 'Urgencia', txt: `⏰ Solo por hoy: envío gratis a todo ${market}.` },
+  ];
+  return `<div class="card">
+    <div class="ch"><span>📣</span><span class="ct">Copy para Facebook Ads</span><span class="badge bg">clic para copiar</span></div>
+    ${copies.map(c => `<div class="ac-b"><div class="ac-lbl">${c.lbl}</div><div class="ac-txt" onclick="copy('${c.txt.replace(/'/g, "\\'")}')">${c.txt}</div></div>`).join('')}
+    <div class="ch" style="border-top:0.5px solid var(--b)"><span>🎯</span><span class="ct">Audiencia sugerida</span></div>
+    <div class="ar"><div class="ak">País</div><div class="av2">${market}</div></div>
+    <div class="ar"><div class="ak">Edad</div><div class="av2">25–55 años</div></div>
+    <div class="ar"><div class="ak">Intereses</div><div class="av2">Compras online, MercadoLibre, ofertas, Shopify</div></div>
+    <div class="ar"><div class="ak">Presupuesto</div><div class="av2">$10–15 USD/día · 7 días de test</div></div>
+    <div class="ar"><div class="ak">ROAS objetivo</div><div class="av2">2.5x mínimo</div></div>
+    <div class="ar"><div class="ak">Crear campaña</div><div class="av2"><a class="sl" href="https://business.facebook.com/adsmanager" target="_blank">Abrir Ads Manager →</a></div></div>
+  </div>`;
+}
+
+// ── CHECKLIST ──────────────────────────────────────────
+function buildChecklist(name) {
+  setPhase(5);
+  const items = [
+    `Producto "${name}" creado en Shopify`,
+    'Fotos y descripción del producto cargadas',
+    'Precio y comparativo configurados',
+    'Métodos de pago activos (Webpay + Mercado Pago)',
+    'Envíos configurados con tarifa clara',
+    'Pixel de Facebook instalado en Shopify',
+    'Campaña en Ads Manager creada y activa',
+    'Presupuesto diario configurado ($10–15 USD)',
+    'Primeros 3 días de datos analizados',
+    'Primera venta conseguida 🎉',
+  ];
+  return `<div class="card">
+    <div class="ch"><span>🚀</span><span class="ct">Checklist de lanzamiento</span><span class="badge ba">marcá cada paso</span></div>
+    ${items.map((it, i) => `<div class="ci" id="ci${i}" onclick="tc(${i})"><div class="cb" id="cb${i}"></div><div class="ci-txt">${it}</div></div>`).join('')}
+  </div>`;
+}
+
+window.tc = i => {
+  const done = $('ci'+i).classList.toggle('done');
+  $('cb'+i).textContent = done ? '✓' : '';
+};
+
+// ── PARSE ──────────────────────────────────────────────
+function parsePipe(text) {
+  const prods = [];
+  const rp = /\|\|PROD:([^|]+)\|PC:([\d.]+)\|PV:([\d.]+)\|\|/g;
+  let m;
+  while ((m = rp.exec(text)) !== null) prods.push({ name: m[1].trim(), pc: parseFloat(m[2]), pv: parseFloat(m[3]) });
+  const rc = /\|\|CALC:([^|]+)\|PC:([\d.]+)\|PV:([\d.]+)\|\|/.exec(text);
+  const rl = /\|\|LINKS:([^|]+)\|\|/.exec(text);
+  const rs = /\|\|CREATESHOPIFY:([^|]+)\|PC:([\d.]+)\|PV:([\d.]+)\|\|/.exec(text);
+  const ra = /\|\|ADS:([^|]+)\|PC:([\d.]+)\|PV:([\d.]+)\|\|/.exec(text);
+  const rk = /\|\|CHECKLIST:([^|]+)\|\|/.exec(text);
+  return {
+    prods,
+    calc: rc ? { name: rc[1].trim(), pc: parseFloat(rc[2]), pv: parseFloat(rc[3]) } : null,
+    links: rl ? rl[1].trim() : null,
+    shopify: rs ? { name: rs[1].trim(), pc: parseFloat(rs[2]), pv: parseFloat(rs[3]) } : null,
+    ads: ra ? { name: ra[1].trim(), pc: parseFloat(ra[2]), pv: parseFloat(ra[3]) } : null,
+    checklist: rk ? rk[1].trim() : null,
+  };
+}
+
+function cleanText(t) {
+  return t
+    .replace(/\|\|[^|]*\|[^|]*\|[^|]*\|\|/g, '')
+    .replace(/\|\|[^|]+\|\|/g, '')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/^#{1,3}\s+(.+)/gm, '<strong>$1</strong>')
+    .replace(/^[-•]\s(.+)/gm, '<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
+    .replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+}
+
+function extractChips(text) {
+  const cl = text.replace(/\|\|[\s\S]*?\|\|/g, '');
+  const all = cl.match(/\(([^)]{4,150})\)/g);
+  if (!all) return [];
+  const last = all[all.length-1].slice(1,-1);
+  const opts = last.split(',').map(s => s.trim()).filter(s => s.length > 1 && s.length < 55);
+  return (opts.length >= 2 && opts.length <= 6) ? opts : [];
+}
+
+// ── DOM ────────────────────────────────────────────────
+const msgsEl = $('messages'), chipsEl = $('chips'), txtEl = $('txt'), sbtnEl = $('sbtn');
+
+function showTyping() {
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'typing';
+  d.innerHTML = `<div class="av bot">PT</div><div class="bubble"><div class="td"><span></span><span></span><span></span></div></div>`;
+  msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+function removeTyping() { const t = $('typing'); if (t) t.remove(); }
+
+function addUser(text) {
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = `<div class="av user">Tú</div><div class="bubble">${text}</div>`;
+  msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+async function addBot(rawText, isErr = false) {
+  removeTyping();
+  if (isErr) {
+    const d = document.createElement('div'); d.className = 'msg bot';
+    d.innerHTML = `<div class="av bot">PT</div><div class="bubble"><div class="err-b">${rawText}</div></div>`;
+    msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight; return;
+  }
+
+  const { prods, calc, links, shopify, ads, checklist } = parsePipe(rawText);
+  let extra = '';
+
+  if (calc) extra += buildCalc(calc.name, calc.pc, calc.pv);
+  if (links) extra += buildLinks(links);
+  if (ads) extra += buildAds(ads.name, ads.pc, ads.pv);
+  if (checklist) extra += buildChecklist(checklist);
+
+  if (prods.length && !calc) {
+    setPhase(1);
+    const btns = prods.map(p => `<button class="pbtn" onclick="pickProd('${p.name.replace(/'/g,"\\'")}',${p.pc},${p.pv})">📦 ${p.name}</button>`).join('');
+    extra += `<div class="ps"><div class="ps-lbl">Elegí un producto para ver el análisis completo:</div><div class="ps-btns">${btns}</div></div>`;
+  }
+
+  const d = document.createElement('div'); d.className = 'msg bot';
+  d.innerHTML = `<div class="av bot">PT</div><div class="bubble"><p>${cleanText(rawText)}</p>${extra}<div id="shopify-slot-${calcN}"></div></div>`;
+  msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight;
+
+  // Handle Shopify async
+  if (shopify) {
+    const slotId = `shopify-slot-${calcN}`;
+    const slot = d.querySelector(`#${slotId}`);
+    slot.innerHTML = `<div class="shopify-loading"><div class="spin"></div>Creando producto en Shopify...</div>`;
+    const result = await createShopifyProduct(shopify.name, shopify.pc, shopify.pv);
+    slot.innerHTML = result;
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+
+  const chips = extractChips(rawText);
+  chipsEl.innerHTML = '';
+  chips.forEach(c => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = c;
+    b.onclick = () => send(c); chipsEl.appendChild(b);
+  });
+}
+
+window.pickProd = (name, pc, pv) => send(`Quiero analizar: ${name} (PC $${pc}, PV $${pv})`);
+
+// ── GROQ ───────────────────────────────────────────────
+async function callGroq(msg) {
+  history.push({ role: 'user', content: msg });
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_KEY },
+    body: JSON.stringify({ model: GROQ_MODEL, temperature: 0.7, max_tokens: 900, messages: [{ role: 'system', content: SYSTEM }, ...history] })
+  });
+  if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error?.message || 'Error '+res.status); }
+  const data = await res.json();
+  const reply = data.choices[0].message.content.trim();
+  history.push({ role: 'assistant', content: reply });
+  return reply;
+}
+
+// ── SEND ───────────────────────────────────────────────
+async function send(text) {
+  const msg = text || txtEl.value.trim();
+  if (!msg || waiting) return;
+  txtEl.value = ''; chipsEl.innerHTML = '';
+  waiting = true; txtEl.disabled = true; sbtnEl.disabled = true;
+  addUser(msg); showTyping();
+  try {
+    const reply = await callGroq(msg);
+    await addBot(reply);
+  } catch(e) {
+    addBot('⚠️ Error: ' + e.message, true);
+  }
+  waiting = false; txtEl.disabled = false; sbtnEl.disabled = false; txtEl.focus();
+}
+
+sbtnEl.onclick = () => send();
+txtEl.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+$('reset').onclick = () => {
+  history = []; sess = { market: 'Chile', product: '', pc: 0, pv: 0 };
+  msgsEl.innerHTML = ''; chipsEl.innerHTML = ''; setPhase(0); init();
+};
+
+// ── INIT ───────────────────────────────────────────────
+async function init() {
+  waiting = true; txtEl.disabled = true; sbtnEl.disabled = true; showTyping();
+  try {
+    const r = await callGroq('Hola, quiero ayuda para hacer dropshipping.');
+    await addBot(r);
+  } catch(e) {
+    addBot('⚠️ No se pudo conectar. Verificá tu conexión a internet.', true);
+  }
+  waiting = false; txtEl.disabled = false; sbtnEl.disabled = false;
+}
+init();
+</script>
+</body>
+</html>
